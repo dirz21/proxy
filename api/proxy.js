@@ -9,7 +9,8 @@ export default async function handler(req, res) {
   const options = {
     method: req.method,
     headers: {
-      "Content-Type": "application/json"
+      "Content-Type": req.headers['content-type'] || "application/json",
+      "Accept": "application/json"
     }
   };
 
@@ -22,15 +23,14 @@ export default async function handler(req, res) {
   }
 
   try {
-    // Tembak ke API Manus
     const response = await fetch(targetUrl.toString(), options);
-    
-    // Ambil respon sebagai teks mentah (JANGAN di-parse JSON)
     const data = await response.text();
     
-    // Kirim balik ke script dengan status code yang sama
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Access-Control-Allow-Origin', '*');
     res.status(response.status).send(data);
   } catch (error) {
-    res.status(500).send('Proxy error');
+    res.setHeader('Content-Type', 'application/json');
+    res.status(500).send(JSON.stringify({ status: false, valid: false, error: "Proxy error" }));
   }
 }
